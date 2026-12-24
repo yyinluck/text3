@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你会被哪种人设拿捏？</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at top,#2c1749,#150d26 60%,#0d0918);color:#fff;min-height:100vh;display:flex;justify-content:center}
+  .app{width:100%;max-width:480px;padding:24px 20px 48px}
+  .hidden{display:none!important}
+  .gate{padding-top:50px;text-align:center}
+  .gate h1{font-size:27px;line-height:1.4;margin:0 0 10px;color:#ffd1e3}
+  .gate p{color:#bbaee0;font-size:14px;margin:0 0 30px}
+  .gate input{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:18px;text-align:center;letter-spacing:6px;outline:none;margin-bottom:16px}
+  .btn{display:block;width:100%;padding:16px;border:none;border-radius:16px;background:linear-gradient(90deg,#ff6b9d,#9d4dff);color:#fff;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 10px 30px rgba(157,77,255,.35)}
+  .err{color:#ff7a9c;font-size:13px;margin-top:12px;min-height:18px}
+  .progress-wrap{margin-bottom:24px}
+  .progress-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#ff6b9d,#9d4dff);transition:width .25s}
+  .progress-text{font-size:12px;color:#bbaee0;margin-top:8px;text-align:right}
+  .q-title{font-size:19px;line-height:1.55;font-weight:600;margin:0 0 20px;min-height:58px}
+  .options{display:flex;flex-direction:column;gap:12px}
+  .option{padding:15px 16px;border-radius:16px;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.5}
+  .option.selected{background:linear-gradient(90deg,rgba(255,107,157,.28),rgba(157,77,255,.28));border-color:#ff8fbd}
+  .result-head{text-align:center;padding:10px 0 20px}
+  .result-tag{font-size:12px;color:#ffb6d3;letter-spacing:3px;margin-bottom:10px}
+  .result-name{font-size:30px;font-weight:800;margin:0;color:#ffd1e3}
+  .result-sub{font-size:14px;color:#c9bfe8;margin-top:10px;line-height:1.6}
+  .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:18px;margin-top:14px}
+  .card h3{font-size:14px;color:#ffb6d3;margin:0 0 8px}
+  .card p{font-size:14.5px;line-height:1.75;color:#ece7ff;margin:0}
+  .summary{margin-top:18px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(157,77,255,.22));border:1px solid rgba(255,255,255,.18);font-size:15px;line-height:1.7;text-align:center}
+  .actions{margin-top:22px;display:flex;gap:12px}
+  .actions .btn{font-size:15px;padding:14px}
+  .btn.ghost{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.2)}
+  .foot-note{text-align:center;font-size:12px;color:#8f84b8;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="gatePage" class="gate">
+    <h1>你会被哪种人设<br>的人拿捏？</h1>
+    <p>20题人设吸引力测试 · 约3分钟</p >
+    <input id="codeInput" type="text" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
+    <button class="btn" onclick="checkCode()">开始测试</button>
+    <div class="err" id="errMsg"></div>
+  </section>
+  <section id="quizPage" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">1 / 20</div>
+    </div>
+    <h2 class="q-title" id="qTitle"></h2>
+    <div class="options" id="optionsBox"></div>
+  </section>
+  <section id="resultPage" class="hidden">
+    <div class="result-head">
+      <div class="result-tag">你的天选人设</div>
+      <h1 class="result-name" id="resultName"></h1>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+    <div class="card"><h3>你最吃哪一套</h3><p id="rMoment"></p ></div>
+    <div class="card"><h3>你的软肋</h3><p id="rRisk"></p ></div>
+    <div class="card"><h3>最容易沦陷场景</h3><p id="rScene"></p ></div>
+    <div class="card" id="comboCard"><h3>隐藏复合体质</h3><p id="rCombo"></p ></div>
+    <div class="summary" id="rSummary"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="restart()">再测一次</button>
+      <button class="btn" onclick="copyResult()">复制结果</button>
+    </div>
+    <div class="foot-note">结果仅供娱乐与自我探索，不构成心理诊断。</div>
+  </section>
+</div>
+<script>
+const VALID_CODES=["9900"];
+const QUESTIONS=[
+{q:"1. 对方哪种眼神最让你心跳加速？",opts:[{t:"金丝眼镜后带笑，却像在算计你",type:"A"},{t:"明明关心你，嘴硬偏说顺手而已",type:"B"},{t:"冷得像冰，却在你身上多停一秒",type:"C"},{t:"看你太乱，直接动手替你收拾好",type:"D"}]},
+{q:"2. 你更吃哪种反差人设？",opts:[{t:"表面温柔教授，背地里腹黑掌控",type:"A"},{t:"平时嘴毒，关键时刻护你护得紧",type:"B"},{t:"高岭之花，只对你破防",type:"C"},{t:"对外冷脸，对你像操心的老父亲",type:"D"}]},
+{q:"3. 对方回消息慢，你脑子里会浮现哪种人设？",opts:[{t:"白切黑，故意吊着你，看你急不急",type:"A"},{t:"傲娇，其实在想要不要回得更酷一点",type:"B"},{t:"高冷，懒得回，但心里有数",type:"C"},{t:"爹系，忙完马上来安排你",type:"D"}]},
+{q:"4. 哪句话最容易让你沦陷？",opts:[{t:"你逃不掉的，我早算好了",type:"A"},{t:"别误会，我只是刚好顺路",type:"B"},{t:"别人不行，你可以",type:"C"},{t:"这件事听我的，你只管休息",type:"D"}]},
+{q:"5. 你更容易被哪种坏吸引？",opts:[{t:"斯文败类，笑着把你拿捏得死死的",type:"A"},{t:"嘴硬心软，越怼越上头",type:"B"},{t:"禁欲系，越克制越想撩",type:"C"},{t:"掌控系，替你做决定还让人安心",type:"D"}]},
+{q:"6. 如果对方吃醋，你最喜欢哪种表现？",opts:[{t:"笑着说没事，转头把局面全控住",type:"A"},{t:"冷嘲热讽两句，其实酸得不行",type:"B"},{t:"不吭声，气压低到你自己来哄",type:"C"},{t:"直接问他是谁，然后宣布主权",type:"D"}]},
+{q:"7. 你更吃哪种温柔？",opts:[{t:"温柔刀，句句体贴却暗藏引导",type:"A"},{t:"嘴上嫌弃，行动上把你照顾到位",type:"B"},{t:"平时冷淡，偶尔一句关心要命",type:"C"},{t:"把生活安排得明明白白",type:"D"}]},
+{q:"8. 哪种人设最让你有被看穿的感觉？",opts:[{t:"你刚起心思，他已经笑了",type:"A"},{t:"你还没开口，他已经别扭地递台阶",type:"B"},{t:"你装没事，他一眼看穿但不拆穿",type:"C"},{t:"你犯懒，他直接替你兜底",type:"D"}]},
+{q:"9. 你最容易对哪种人越陷越深？",opts:[{t:"看起来很好说话，其实全在掌控",type:"A"},{t:"一开始嫌他烦，后面离不开了",type:"B"},{t:"一开始高冷，破防后只黏你",type:"C"},{t:"一开始像长辈，后面发现超有安全感",type:"D"}]},
+{q:"10. 如果对方是小说角色，你最想攻略谁？",opts:[{t:"斯文败类反派大佬",type:"A"},{t:"毒舌傲娇死对头",type:"B"},{t:"禁欲高岭之花师尊/上司",type:"C"},{t:"爹系霸总掌控者",type:"D"}]},
+{q:"11. 你更喜欢哪种拉扯感？",opts:[{t:"他步步为营，你甘愿入局",type:"A"},{t:"嘴上互怼，行动全在偏爱",type:"B"},{t:"他退一步，你偏要追一步",type:"C"},{t:"他直接把你圈进他的节奏",type:"D"}]},
+{q:"12. 哪种占有欲你最能接受？",opts:[{t:"笑眯眯安排你的一切",type:"A"},{t:"阴阳怪气但死活不放手",type:"B"},{t:"不说爱，却谁都不许碰你",type:"C"},{t:"理直气壮管你，也替你兜底",type:"D"}]},
+{q:"13. 对方示弱时，你最受不了哪种？",opts:[{t:"白切黑偶尔露出疲惫，像只对你卸防",type:"A"},{t:"傲娇憋半天说一句你别走",type:"B"},{t:"高冷的人低声说我需要你",type:"C"},{t:"一直强大的人在你面前说我也累了",type:"D"}]},
+{q:"14. 你更喜欢哪种日常相处？",opts:[{t:"他笑着设套，你明知还跳",type:"A"},{t:"天天斗嘴，但谁也没真走",type:"B"},{t:"话不多，却默契到可怕",type:"C"},{t:"他管你吃穿，你负责被照顾",type:"D"}]},
+{q:"15. 哪种人设最让你觉得危险又迷人？",opts:[{t:"斯文败类，笑着掌控全局",type:"A"},{t:"毒舌傲娇，嘴硬到最后一秒",type:"B"},{t:"禁欲高冷，破防只给你看",type:"C"},{t:"爹系掌控，温柔但不容拒绝",type:"D"}]},
+{q:"16. 如果对方送你礼物，你最吃哪种？",opts:[{t:"他早算好你喜欢什么，附一张卡片",type:"A"},{t:"嘴上说顺手，其实挑了很久",type:"B"},{t:"不声不响把最好的留给你",type:"C"},{t:"直接安排好，不让你操心",type:"D"}]},
+{q:"17. 你最容易被哪种偏心打动？",opts:[{t:"对别人算计，对你温柔设局",type:"A"},{t:"对别人毒舌，只对你嘴软",type:"B"},{t:"对别人冷淡，只对你破例",type:"C"},{t:"对别人讲原则，对你全兜底",type:"D"}]},
+{q:"18. 你更吃哪种训你的方式？",opts:[{t:"笑着问你下次还敢吗，其实早替你收拾好",type:"A"},{t:"凶完又别扭地给你递台阶",type:"B"},{t:"冷冷看你一眼，你自己就老实了",type:"C"},{t:"先替你摆平，再回家慢慢教育",type:"D"}]},
+{q:"19. 哪种结局最让你上头？",opts:[{t:"腹黑的人最后承认我只对你认真",type:"A"},{t:"傲娇终于红着脸说喜欢",type:"B"},{t:"高岭之花为你走下神坛",type:"C"},{t:"掌控者最后把软肋交给你",type:"D"}]},
+{q:"20. 一句话总结你最吃的人设？",opts:[{t:"白切黑、斯文败类、温柔刀",type:"A"},{t:"毒舌傲娇、嘴硬心软",type:"B"},{t:"高岭之花、禁欲破防",type:"C"},{t:"爹系掌控、兜底安全感",type:"D"}]}
+];
+const RESULTS={
+A:{name:"斯文败类 / 白切黑",sub:"你天生会被那种笑着设局、温柔掌控的人拿捏。",moment:"金丝眼镜后的笑意；嘴上体贴、实际步步为营；一句你逃不掉的。",risk:"你太吃高智商温柔刀，容易把算计当深情。要确认他是真的偏爱你。",scene:"深夜长聊、职场拉扯、看似偶遇实则预谋的相遇。",summary:"你不是喜欢坏，你是喜欢他只对你认真设局。"},
+B:{name:"毒舌傲娇",sub:"你最容易栽在嘴硬心软、越怼越上头的人手里。",moment:"明明关心却说是顺手；凶完又别扭递台阶；被戳穿时耳朵先红。",risk:"你容易把嘴硬当情趣，但长期相处要看他有没有真正行动。",scene:"死对头互怼、日常斗嘴、暗戳戳偏爱的相处。",summary:"你吃的不是毒舌，是他嘴再硬行动还是向你。"},
+C:{name:"高岭之花 / 禁欲高冷",sub:"你会被冷淡克制、只对你破防的人勾住。",moment:"他对所有人都冷，却唯独多看你一眼；禁欲的人低声说我需要你。",risk:"你容易迷恋破例感，把冷淡误当深度。要确认他不是回避型。",scene:"高冷上司、师尊、前辈、看似遥不可及却只为你破例的人。",summary:"你心动的不是高冷，是他只为你不高冷。"},
+D:{name:"爹系掌控者",sub:"你容易被有担当、能兜底、会安排的人吸引。",moment:"听我的你只管休息；先替你摆平再慢慢教育；生活被安排得明明白白。",risk:"你容易把被照顾当成爱，久了可能失去自己的决定权。",scene:"遇事有人扛、生活被照顾、被坚定选择。",summary:"你慕的不是控制，是关键时刻有人兜底。"}
+};
+let currentIndex=0,answers=[];
+function checkCode(){const val=document.getElementById("codeInput").value.trim();const err=document.getElementById("errMsg");if(!val){err.textContent="请输入验证码";return}if(!VALID_CODES.includes(val)){err.textContent="验证码不正确";return}err.textContent="";document.getElementById("gatePage").classList.add("hidden");document.getElementById("quizPage").classList.remove("hidden");renderQuestion()}
+function renderQuestion(){const q=QUESTIONS[currentIndex];document.getElementById("qTitle").textContent=q.q;document.getElementById("progressText").textContent=(currentIndex+1)+" / "+QUESTIONS.length;document.getElementById("progressFill").style.width=((currentIndex+1)/QUESTIONS.length)*100+"%";const box=document.getElementById("optionsBox");box.innerHTML="";q.opts.forEach(opt=>{const div=document.createElement("div");div.className="option";div.textContent=opt.t;div.onclick=()=>{div.classList.add("selected");answers[currentIndex]=opt.type;setTimeout(()=>{currentIndex++;if(currentIndex<QUESTIONS.length)renderQuestion();else showResult()},180)};box.appendChild(div)})}
+function showResult(){document.getElementById("quizPage").classList.add("hidden");document.getElementById("resultPage").classList.remove("hidden");const count={A:0,B:0,C:0,D:0};answers.forEach(t=>count[t]++);const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);const top=sorted[0][0],second=sorted[1][0];const r=RESULTS[top];document.getElementById("resultName").textContent=r.name;document.getElementById("resultSub").textContent=r.sub;document.getElementById("rMoment").textContent=r.moment;document.getElementById("rRisk").textContent=r.risk;document.getElementById("rScene").textContent=r.scene;document.getElementById("rSummary").textContent="“"+r.summary+"”";const comboCard=document.getElementById("comboCard");if(sorted[0][1]-sorted[1][1]<=2){comboCard.classList.remove("hidden");document.getElementById("rCombo").textContent="你的隐藏复合体质是「"+RESULTS[second].name+"」。你会在「"+r.name+"」和「"+RESULTS[second].name+"」之间反复横跳。"}else{comboCard.classList.add("hidden")}}
+function copyResult(){const name=document.getElementById("resultName").textContent;const sub=document.getElementById("resultSub").textContent;const summary=document.getElementById("rSummary").textContent;const text="我的天选人设是："+name+"\n"+sub+"\n"+summary;if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>alert("已复制，可粘贴分享"))}else{alert(text)}}
+function restart(){currentIndex=0;answers=[];document.getElementById("resultPage").classList.add("hidden");document.getElementById("quizPage").classList.remove("hidden");renderQuestion()}
+</script>
+</body>
+</html>
